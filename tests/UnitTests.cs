@@ -5,6 +5,10 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using ForkCode.Controls;
 using ForkCode.Services;
 using Xunit;
 
@@ -187,6 +191,43 @@ public class UsageTests
         m.Add(new(2000, 0, 100, 0.05));
         Assert.Contains("$0.05", m.Label);
         Assert.Equal(2100, m.Context);
+    }
+}
+
+public class PasswordFieldTests
+{
+    [Fact]
+    public void The_key_field_has_a_hint_and_an_accessible_name()
+    {
+        Exception? error = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                var box = new PasswordBox();
+                var field = PasswordField.Create(box, "API key");
+                var hint = field.Children.OfType<TextBlock>().Single();
+
+                Assert.Equal("API key", AutomationProperties.GetName(box));
+                Assert.Equal("API key", hint.Text);
+                Assert.False(hint.IsHitTestVisible);
+                Assert.Equal(Visibility.Visible, hint.Visibility);
+
+                box.Password = "sk-test";
+                Assert.Equal(Visibility.Collapsed, hint.Visibility);
+
+                box.Password = "";
+                Assert.Equal(Visibility.Visible, hint.Visibility);
+            }
+            catch (Exception e)
+            {
+                error = e;
+            }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+        Assert.Null(error);
     }
 }
 

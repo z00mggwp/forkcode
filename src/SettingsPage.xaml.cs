@@ -324,7 +324,7 @@ public partial class SettingsPage : UserControl
             if (p.Id != "ollama")
             {
                 key = new PasswordBox { Width = 260, Password = cfg.ApiKey, ToolTip = p.EnvVar.Length > 0 ? L.F("Boşsa {0} ortam değişkeni kullanılır", p.EnvVar) : null };
-                inputs.Children.Add(key);
+                inputs.Children.Add(PasswordField.Create(key, L.T("API anahtarı")));
             }
             if (p.Id is "ollama" or "custom" or "openai" or "openrouter")
             {

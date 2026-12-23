@@ -171,6 +171,7 @@ Güçlü => Strong
 Zor hatalar, çok dosyalı değişiklikler, mimari işler. => Hard bugs, changes across files, architecture.
 Sadece elle seçilince kullanılır; otomatik router buna çıkmaz. => Used only when picked by hand; the automatic router never goes there.
 Modellerin geldiği yerler. Key girip bağlanınca modeller listeye eklenir ve router'da, model seçicide çıkar. OpenRouter tek key ile yüzlerce modele erişim verir. Key'ler bu bilgisayarda, Windows hesabına bağlı şifreli durur. => Where models come from. Enter a key and connect, and its models appear in the picker. OpenRouter gives hundreds of models for one key. Keys stay on this computer, encrypted for your Windows account.
+API anahtarı => API key
 Agent'a her sohbette verilecek kendi notların: kodlama stilin, dil tercihin, kaçınmasını istediğin şeyler. => Your own notes for every chat: coding style, language, things to avoid.
 Örnek: Türkçe cevap ver. C# kodunda file-scoped namespace kullan. Test yazmadan değişikliği bitmiş sayma. => Example: Use file-scoped namespaces in C#. A change is not done without a test.
 Sistem mesajına <user_instructions> olarak eklenir. => Added to the system message as <user_instructions>.
