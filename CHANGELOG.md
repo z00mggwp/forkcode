@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The API key boxes under Providers say what goes in them, also to screen readers. Thanks [@Valoux-sec](https://github.com/Valoux-sec).
+
 ## 1.0.0
 
 The first public version.
