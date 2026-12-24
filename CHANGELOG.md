@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
 - `.gitignore` patterns with brackets, such as `[Bb]in/` in Visual Studio projects, are now honoured.
 - The agent's search understands file filters such as `**/*.cs`, `src/*.ts` and `*.{ts,tsx}`; before, it reported no matches.
