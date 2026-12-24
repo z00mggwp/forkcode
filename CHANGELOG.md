@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.1
 
 - The status bar says when a newer release is out. It asks GitHub at startup, sends nothing about you, and can be turned off under General.
 
