@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- The agent's search skips what the root `.gitignore` excludes, so build output and logs no longer fill its context.
+- The agent's search skips what your `.gitignore` files exclude, in subfolders too, so build output and logs no longer fill its context.
 - The API key boxes under Providers say what goes in them, also to screen readers. Thanks [@Valoux-sec](https://github.com/Valoux-sec).
 
 ## 1.0.0

@@ -3,10 +3,15 @@ using System.Text.RegularExpressions;
 
 namespace ForkCode.Services;
 
-/// <summary>Çalışma klasörünün kökündeki .gitignore kuralları. Git'teki gibi son eşleşen kural geçerlidir.</summary>
+/// <summary>
+/// .gitignore kuralları. Git'teki gibi son eşleşen kural geçerlidir ve alt klasördeki dosya üsttekini ezer.
+/// </summary>
 public sealed class GitIgnore
 {
     private readonly List<(Regex Pattern, bool Negated, bool FoldersOnly)> _rules = new();
+
+    private readonly string? _root;
+    private readonly Dictionary<string, GitIgnore> _folders = new();
 
     public GitIgnore(IEnumerable<string> lines)
     {
@@ -31,9 +36,14 @@ public sealed class GitIgnore
         }
     }
 
-    public static GitIgnore Load(string root)
+    /// <summary>Kökteki ve alt klasörlerdeki .gitignore dosyaları; her biri ilk gerektiğinde okunur.</summary>
+    public static GitIgnore Load(string root) => new(root, Array.Empty<string>());
+
+    private GitIgnore(string root, IEnumerable<string> lines) : this(lines) => _root = root;
+
+    private static GitIgnore Read(string folder)
     {
-        try { return new GitIgnore(File.ReadAllLines(Path.Combine(root, ".gitignore"))); }
+        try { return new GitIgnore(File.ReadAllLines(Path.Combine(folder, ".gitignore"))); }
         catch (IOException) { return new GitIgnore(Array.Empty<string>()); }
         catch (UnauthorizedAccessException) { return new GitIgnore(Array.Empty<string>()); }
     }
@@ -42,7 +52,21 @@ public sealed class GitIgnore
     public bool Ignores(string relative, bool isFolder)
     {
         var path = relative.Replace('\\', '/');
+        if (_root == null) return Apply(path, isFolder, false);
+        var parts = path.Split('/');
         bool ignored = false;
+        for (int depth = 0; depth < parts.Length; depth++)
+        {
+            var folder = string.Join('/', parts, 0, depth);
+            if (!_folders.TryGetValue(folder, out var rules))
+                _folders[folder] = rules = Read(Path.Combine(_root, folder));
+            ignored = rules.Apply(string.Join('/', parts, depth, parts.Length - depth), isFolder, ignored);
+        }
+        return ignored;
+    }
+
+    private bool Apply(string path, bool isFolder, bool ignored)
+    {
         foreach (var (pattern, negated, foldersOnly) in _rules)
             if ((isFolder || !foldersOnly) && pattern.IsMatch(path)) ignored = !negated;
         return ignored;

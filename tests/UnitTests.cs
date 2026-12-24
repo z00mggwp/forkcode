@@ -288,4 +288,24 @@ public class GitIgnoreTests
     [InlineData("docs/x/y/a.tmp", false, true)]
     [InlineData("a.tmp", false, false)]
     public void Matches_like_git(string path, bool folder, bool ignored) => Assert.Equal(ignored, Rules.Ignores(path, folder));
+
+    [Fact]
+    public void Nested_files_apply_below_their_folder_and_win_over_the_root()
+    {
+        var root = Directory.CreateTempSubdirectory("forkcode-ignore-").FullName;
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(root, "web"));
+            File.WriteAllText(Path.Combine(root, ".gitignore"), "*.log\n");
+            File.WriteAllText(Path.Combine(root, "web", ".gitignore"), "/out/\n!keep.log\n");
+            var rules = GitIgnore.Load(root);
+
+            Assert.True(rules.Ignores("web/out", true));
+            Assert.False(rules.Ignores("out", true));
+            Assert.False(rules.Ignores("web\\keep.log", false));
+            Assert.True(rules.Ignores("web/other.log", false));
+            Assert.True(rules.Ignores("keep.log", false));
+        }
+        finally { Directory.Delete(root, true); }
+    }
 }
