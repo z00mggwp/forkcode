@@ -31,6 +31,9 @@ public sealed class AppSettings : ObservableObject
     private bool _confirmClose = true;
     public bool ConfirmUnsavedOnClose { get => _confirmClose; set => S(ref _confirmClose, value); }
 
+    private bool _updates = true;
+    public bool CheckForUpdates { get => _updates; set => S(ref _updates, value); }
+
     // ---------------- Görünüm
     private string _theme = "glassblack";
     public string Theme { get => _theme; set => S(ref _theme, value); }

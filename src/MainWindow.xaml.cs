@@ -116,6 +116,8 @@ public partial class MainWindow : Window, IAgentHost
             else if (_settings.OpenLastFolder && !string.IsNullOrEmpty(_settings.LastFolder) && Directory.Exists(_settings.LastFolder))
                 await LoadFolderAsync(_settings.LastFolder);
             UpdateWelcome();
+            // Sınama ve resim çekme açılışlarında (--demo ...) ağa çıkılmaz.
+            if (_settings.CheckForUpdates && !args.Any(a => a.StartsWith("--"))) _ = ShowNewerVersionAsync();
             if (args.Contains("--attachtest") && _rootNode != null)
             {
                 AddAttachmentFile(Path.Combine(_rootNode.FullPath, "forkcode.ico"));
@@ -137,6 +139,24 @@ public partial class MainWindow : Window, IAgentHost
             if (args.Contains("--logos")) _ = Dispatcher.BeginInvoke(ShowLogoSheet, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
             if (args.Contains("--search")) { SearchTab.IsChecked = true; SearchBox.Text = "Anim.FadeIn"; }
         };
+    }
+
+    private Version? _newer;
+
+    private async Task ShowNewerVersionAsync()
+    {
+        var current = typeof(MainWindow).Assembly.GetName().Version;
+        if (current is null || await UpdateCheck.NewerAsync(current) is not { } newer) return;
+        _newer = newer;
+        UpdateButton.Content = L.F("Yeni sürüm: {0}", newer.ToString(3));
+        UpdateButton.Visibility = Visibility.Visible;
+    }
+
+    private void UpdateButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_newer is null) return;
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(UpdateCheck.PageOf(_newer)) { UseShellExecute = true }); }
+        catch (System.ComponentModel.Win32Exception) { }
     }
 
     /// <summary>`ForkCode.exe --demo`: API çağırmadan chat arayüzünü örnek içerikle gösterir.</summary>

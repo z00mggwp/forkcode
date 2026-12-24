@@ -789,6 +789,8 @@
         <Border Grid.Row="2" BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0">
             <DockPanel Margin="16,0">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button x:Name="UpdateButton" Style="{StaticResource Btn}" Visibility="Collapsed" Click="UpdateButton_Click"
+                            FontSize="11" Padding="8,1" Margin="0,0,16,0" ToolTip="{c:T 'İndirme sayfasını aç'}"/>
                     <StackPanel x:Name="UsageBox" Orientation="Horizontal" Background="Transparent" Margin="0,0,16,0" ToolTip="{Binding Details}"
                                 Visibility="{Binding HasAny, Converter={StaticResource BoolVis}}">
                         <c:IconView Data="{DynamicResource I.Gauge}" Size="12" Foreground="{DynamicResource Subtle}" VerticalAlignment="Center"/>

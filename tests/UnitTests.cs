@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using System.Net.Http;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
@@ -297,6 +298,44 @@ public class LanguageTests
             Assert.Equal(k.EndsWith(' '), v.EndsWith(' '));
         }
     }
+}
+
+public class UpdateCheckTests
+{
+    [Theory]
+    [InlineData("{\"tag_name\":\"v1.2.0\"}", "1.2.0")]
+    [InlineData("{\"tag_name\":\"v1.1.0\"}", null)]
+    [InlineData("{\"tag_name\":\"v1.0.9\"}", null)]
+    [InlineData("{\"tag_name\":\"nightly\"}", null)]
+    [InlineData("{\"message\":\"rate limited\"}", null)]
+    [InlineData("[]", null)]
+    public void Only_a_newer_tag_counts(string json, string? expected) =>
+        Assert.Equal(expected, UpdateCheck.Newer(json, new Version(1, 1, 0, 0))?.ToString(3));
+
+    private sealed class Fake(string body, List<HttpRequestMessage> seen) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            seen.Add(request);
+            return Task.FromResult(new HttpResponseMessage { Content = new StringContent(body) });
+        }
+    }
+
+    [Fact]
+    public async Task The_request_carries_nothing_about_the_user()
+    {
+        var seen = new List<HttpRequestMessage>();
+        Assert.Equal("9.0.0", (await UpdateCheck.NewerAsync(new Version(1, 1, 0), new Fake("{\"tag_name\":\"v9.0.0\"}", seen)))?.ToString(3));
+        var request = Assert.Single(seen);
+        Assert.Equal(UpdateCheck.Latest, request.RequestUri!.ToString());
+        Assert.Equal("ForkCode", request.Headers.UserAgent.ToString());
+        Assert.Null(request.Content);
+        Assert.Null(request.Headers.Authorization);
+    }
+
+    [Fact]
+    public async Task A_broken_answer_is_quietly_no_update() =>
+        Assert.Null(await UpdateCheck.NewerAsync(new Version(1, 1, 0), new Fake("<html>", [])));
 }
 
 public class GitIgnoreTests

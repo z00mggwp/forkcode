@@ -35,7 +35,7 @@ Then open a folder (`Ctrl+O`) and connect a model under **Settings > Providers**
 - Searches skip what your `.gitignore` files exclude, in subfolders too.
 - Files that usually hold secrets (`.env`, private keys) are left out of searches and are read only after you agree.
 - Changing `.git` or VS Code tasks counts as running code, so it is asked.
-- API keys are encrypted for your Windows account. ForkCode has no server and no telemetry: what you send goes only to the provider you picked.
+- API keys are encrypted for your Windows account. ForkCode has no server and no telemetry: what you send goes only to the provider you picked. At startup it asks GitHub whether a newer release is out; the request says nothing about you (GitHub sees your IP address, as for any page), and you can turn it off under **Settings > General**.
 - A command you approve runs with your rights, in no sandbox. Read it first, and keep *Full auto* for work you could lose.
 
 ## Build it

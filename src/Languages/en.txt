@@ -424,3 +424,7 @@ Cam Renkli => Tinted Glass
 Cam Gece => Night Glass
 ForkCode Koyu => ForkCode Dark
 Gece Mavisi => Midnight Blue
+Yeni sürümü denetle => Check for new versions
+Açılışta GitHub'a son sürümü sorar; seninle ilgili bilgi göndermez. => Asks GitHub for the latest release at startup; sends nothing about you.
+İndirme sayfasını aç => Open the download page
+Yeni sürüm: {0} => New version: {0}

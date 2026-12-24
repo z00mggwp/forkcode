@@ -142,6 +142,9 @@
                     <c:SettingRow Title="{c:T 'Son klasörü aç'}" Description="{c:T 'Uygulama açılınca en son çalıştığın klasörü yükle.'}">
                         <CheckBox IsChecked="{Binding OpenLastFolder}"/>
                     </c:SettingRow>
+                    <c:SettingRow Title="{c:T 'Yeni sürümü denetle'}" Description="{c:T 'Açılışta GitHub\'a son sürümü sorar; seninle ilgili bilgi göndermez.'}">
+                        <CheckBox IsChecked="{Binding CheckForUpdates}"/>
+                    </c:SettingRow>
                     <c:SettingRow Title="{c:T 'Kapatırken kaydedilmemişleri sor'}" Description="{c:T 'Kaydedilmemiş dosya varken pencere kapanırsa onay iste.'}">
                         <CheckBox IsChecked="{Binding ConfirmUnsavedOnClose}"/>
                     </c:SettingRow>

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The status bar says when a newer release is out. It asks GitHub at startup, sends nothing about you, and can be turned off under General.
+
 ## 1.1.0
 
 - `.gitignore` patterns with brackets, such as `[Bb]in/` in Visual Studio projects, are now honoured.
