@@ -34,7 +34,9 @@ jobs:
       - run: Compress-Archive out/ForkCode ForkCode-win-${{ matrix.arch }}.zip
       - name: Start the packaged program and take pictures
         if: matrix.arch == 'x64'
-        run: ./tests/pictures.ps1 out/ForkCode/ForkCode.exe pictures
+        run: |
+          dotnet publish src -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeAllContentForSelfExtract=true -p:DebugType=none -p:Version=0.0.1 -o old
+          ./tests/pictures.ps1 out/ForkCode/ForkCode.exe pictures -OldExe old/ForkCode.exe
       - uses: actions/upload-artifact@v7
         with:
           name: ForkCode-win-${{ matrix.arch }}
