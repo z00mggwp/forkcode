@@ -254,7 +254,7 @@ public sealed class ToolExecutor(string root)
         var dir = Resolve(rel ?? ".");
         var sb = new StringBuilder();
         int hits = 0;
-        foreach (var file in EnumerateFiles(dir, string.IsNullOrWhiteSpace(glob) ? "*" : glob!))
+        foreach (var file in EnumerateFiles(dir, string.IsNullOrWhiteSpace(glob) ? "*" : glob!, GitIgnore.Load(Root)))
         {
             if (hits >= 200) break;
             try
@@ -279,7 +279,7 @@ public sealed class ToolExecutor(string root)
         return Truncate(sb.ToString());
     }
 
-    private static IEnumerable<string> EnumerateFiles(string dir, string glob)
+    private IEnumerable<string> EnumerateFiles(string dir, string glob, GitIgnore ignore)
     {
         var stack = new Stack<string>();
         stack.Push(dir);
@@ -288,9 +288,12 @@ public sealed class ToolExecutor(string root)
             var d = stack.Pop();
             string[] files = [], dirs = [];
             try { files = Directory.GetFiles(d, glob); dirs = Directory.GetDirectories(d); } catch { }
-            foreach (var f in files) yield return f;
+            // .gitignore'daki dosyalar aranmaz; model o klasörü adıyla isterse klasörün kendisi yine aranır.
+            foreach (var f in files)
+                if (!ignore.Ignores(Path.GetRelativePath(Root, f), false)) yield return f;
             foreach (var sub in dirs)
-                if (!Models.FileNode.IgnoredDirs.Contains(Path.GetFileName(sub)) && !IsLink(sub)) stack.Push(sub);
+                if (!Models.FileNode.IgnoredDirs.Contains(Path.GetFileName(sub)) && !IsLink(sub)
+                    && !ignore.Ignores(Path.GetRelativePath(Root, sub), true)) stack.Push(sub);
         }
     }
 

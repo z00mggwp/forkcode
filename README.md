@@ -32,6 +32,7 @@ Then open a folder (`Ctrl+O`) and connect a model under **Settings > Providers**
 ## Safety
 
 - The agent's file tools stay inside the folder you opened, also through links and junctions.
+- Searches skip what your `.gitignore` excludes.
 - Files that usually hold secrets (`.env`, private keys) are left out of searches and are read only after you agree.
 - Changing `.git` or VS Code tasks counts as running code, so it is asked.
 - API keys are encrypted for your Windows account. ForkCode has no server and no telemetry: what you send goes only to the provider you picked.

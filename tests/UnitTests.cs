@@ -273,3 +273,19 @@ public class LanguageTests
         }
     }
 }
+
+public class GitIgnoreTests
+{
+    private static readonly GitIgnore Rules = new(["# comment", "/generated/", "*.log", "!keep.log", "docs/**/*.tmp"]);
+
+    [Theory]
+    [InlineData("generated", true, true)]
+    [InlineData("src/generated", true, false)]
+    [InlineData("generated", false, false)]
+    [InlineData("src\\debug.log", false, true)]
+    [InlineData("src/keep.log", false, false)]
+    [InlineData("docs/a.tmp", false, true)]
+    [InlineData("docs/x/y/a.tmp", false, true)]
+    [InlineData("a.tmp", false, false)]
+    public void Matches_like_git(string path, bool folder, bool ignored) => Assert.Equal(ignored, Rules.Ignores(path, folder));
+}
