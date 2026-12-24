@@ -32,6 +32,8 @@ public sealed class GitIgnore
                 .Replace(@"\*\*", ".*")
                 .Replace(@"\*", "[^/]*")
                 .Replace(@"\?", "[^/]");
+            // [Bb]in/ gibi köşeli parantezler (Visual Studio'nun .gitignore'u). Regex.Escape yalnız "[" işaretini kaçırır.
+            body = Regex.Replace(body, @"\\\[(!?)([^\]]+)]", m => (m.Groups[1].Length > 0 ? "[^/" : "[") + m.Groups[2].Value + "]");
             _rules.Add((new Regex((anchored ? "^" : "(?:^|/)") + body + "$", RegexOptions.CultureInvariant), negated, foldersOnly));
         }
     }

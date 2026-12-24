@@ -314,6 +314,15 @@ public class GitIgnoreTests
     [InlineData("a.tmp", false, false)]
     public void Matches_like_git(string path, bool folder, bool ignored) => Assert.Equal(ignored, Rules.Ignores(path, folder));
 
+    [Theory]
+    [InlineData("Bin", true, true)]
+    [InlineData("src/bin", true, true)]
+    [InlineData("tin", true, false)]
+    [InlineData("a1.tmp", false, false)]
+    [InlineData("ax.tmp", false, true)]
+    public void Understands_bracket_patterns(string path, bool folder, bool ignored) =>
+        Assert.Equal(ignored, new GitIgnore(["[Bb]in/", "a[!0-9].tmp"]).Ignores(path, folder));
+
     [Fact]
     public void Nested_files_apply_below_their_folder_and_win_over_the_root()
     {
