@@ -109,6 +109,31 @@ public class ToolTests
         Assert.DoesNotContain("abc", hits);
     }
 
+    [Theory]
+    [InlineData("*.cs", "a.cs,src/deep/c.cs,src/b.cs")]
+    [InlineData("**/*.cs", "a.cs,src/deep/c.cs,src/b.cs")]
+    [InlineData("src/**/*.cs", "src/deep/c.cs,src/b.cs")]
+    [InlineData("src/*.cs", "src/b.cs")]
+    [InlineData("*.{ts,md}", "src/d.ts,src/e.md")]
+    public void Search_understands_the_globs_models_write(string glob, string expected)
+    {
+        using var t = new TempDir();
+        Directory.CreateDirectory(t["src\\deep"]);
+        foreach (var f in new[] { "a.cs", "src\\b.cs", "src\\deep\\c.cs", "src\\d.ts", "src\\e.md" })
+            File.WriteAllText(t[f], "needle");
+        var found = new ToolExecutor(t.Path).Search("needle", null, glob)
+            .Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.Split(':')[0]);
+        Assert.Equal(expected.Split(',').Order(StringComparer.Ordinal), found.Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void Reading_past_the_end_says_how_long_the_file_is()
+    {
+        using var t = new TempDir();
+        File.WriteAllText(t["a.txt"], "one\ntwo\n");
+        Assert.Equal("(file has only 2 lines)", new ToolExecutor(t.Path).ReadFile("a.txt", 10, null));
+    }
+
     [Fact]
     public void An_edit_keeps_windows_line_endings()
     {

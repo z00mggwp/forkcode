@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The agent's search understands file filters such as `**/*.cs`, `src/*.ts` and `*.{ts,tsx}`; before, it reported no matches.
+- Reading past the end of a file says how long the file is instead of returning nothing.
 - The agent's search skips what your `.gitignore` files exclude, in subfolders too, so build output and logs no longer fill its context.
 - The API key boxes under Providers say what goes in them, also to screen readers. Thanks [@Valoux-sec](https://github.com/Valoux-sec).
 

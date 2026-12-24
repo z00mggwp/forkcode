@@ -65,7 +65,7 @@ public sealed class ToolExecutor(string root)
             new { path = Str("File path relative to workspace root.") },
             ["path"]),
         Make("search", "Search file contents in the workspace with a regular expression. Returns path:line: text matches.",
-            new { pattern = Str("Regex pattern (.NET syntax)."), path = Str("Optional sub-directory to search in."), file_glob = Str("Optional file name filter like *.cs") },
+            new { pattern = Str("Regex pattern (.NET syntax)."), path = Str("Optional sub-directory to search in."), file_glob = Str("Optional file filter like *.cs, *.{ts,tsx} or src/**/*.cs") },
             ["pattern"]),
         Make("run_command", "Run a PowerShell command in the workspace root (Windows). Use for builds, tests, git, package managers. Non-interactive only.",
             new { command = Str("PowerShell command line."), timeout_seconds = Int("Timeout in seconds, default 120, max 600.") },
@@ -222,6 +222,7 @@ public sealed class ToolExecutor(string root)
         if (lines.Length > 0 && lines[^1].Length == 0) lines = lines[..^1];
         int s = Math.Max(1, start ?? 1);
         int e = Math.Min(lines.Length, end ?? Math.Min(lines.Length, s + 1999));
+        if (lines.Length > 0 && s > lines.Length) return $"(file has only {lines.Length} lines)";
         var sb = new StringBuilder();
         for (int i = s; i <= e; i++) sb.Append(i.ToString().PadLeft(5)).Append('\t').AppendLine(lines[i - 1]);
         if (e < lines.Length) sb.AppendLine($"… (file has {lines.Length} lines; use start_line/end_line to read more)");
@@ -254,7 +255,7 @@ public sealed class ToolExecutor(string root)
         var dir = Resolve(rel ?? ".");
         var sb = new StringBuilder();
         int hits = 0;
-        foreach (var file in EnumerateFiles(dir, string.IsNullOrWhiteSpace(glob) ? "*" : glob!, GitIgnore.Load(Root)))
+        foreach (var file in EnumerateFiles(dir, GlobFilter(glob), GitIgnore.Load(Root)))
         {
             if (hits >= 200) break;
             try
@@ -279,7 +280,28 @@ public sealed class ToolExecutor(string root)
         return Truncate(sb.ToString());
     }
 
-    private IEnumerable<string> EnumerateFiles(string dir, string glob, GitIgnore ignore)
+    /// <summary>
+    /// Modellerin yazdığı desenler: <c>*.cs</c>, <c>*.{ts,tsx}</c>, <c>src/**/*.cs</c>. Bölü işareti olmayan desen
+    /// dosya adına, olan köke göre yola uygulanır. Directory.GetFiles bunların çoğunu anlamaz.
+    /// </summary>
+    private Func<string, bool> GlobFilter(string? glob)
+    {
+        if (string.IsNullOrWhiteSpace(glob)) return _ => true;
+        var pattern = glob.Trim().Replace('\\', '/');
+        if (pattern.StartsWith("./", StringComparison.Ordinal)) pattern = pattern[2..];
+        bool byPath = pattern.Contains('/');
+        var body = Regex.Escape(pattern.TrimStart('/'))
+            .Replace(@"\*\*/", "(?:.*/)?")
+            .Replace(@"\*\*", ".*")
+            .Replace(@"\*", "[^/]*")
+            .Replace(@"\?", "[^/]");
+        // Regex.Escape "{" işaretini kaçırır ama "}" işaretini olduğu gibi bırakır.
+        body = Regex.Replace(body, @"\\\{([^{}]*)}", m => "(?:" + m.Groups[1].Value.Replace(",", "|") + ")");
+        var rx = new Regex("^" + body + "$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        return file => rx.IsMatch(byPath ? Rel(file) : Path.GetFileName(file));
+    }
+
+    private IEnumerable<string> EnumerateFiles(string dir, Func<string, bool> wanted, GitIgnore ignore)
     {
         var stack = new Stack<string>();
         stack.Push(dir);
@@ -287,10 +309,10 @@ public sealed class ToolExecutor(string root)
         {
             var d = stack.Pop();
             string[] files = [], dirs = [];
-            try { files = Directory.GetFiles(d, glob); dirs = Directory.GetDirectories(d); } catch { }
+            try { files = Directory.GetFiles(d); dirs = Directory.GetDirectories(d); } catch { }
             // .gitignore'daki dosyalar aranmaz; model o klasörü adıyla isterse klasörün kendisi yine aranır.
             foreach (var f in files)
-                if (!ignore.Ignores(Path.GetRelativePath(Root, f), false)) yield return f;
+                if (wanted(f) && !ignore.Ignores(Path.GetRelativePath(Root, f), false)) yield return f;
             foreach (var sub in dirs)
                 if (!Models.FileNode.IgnoredDirs.Contains(Path.GetFileName(sub)) && !IsLink(sub)
                     && !ignore.Ignores(Path.GetRelativePath(Root, sub), true)) stack.Push(sub);
