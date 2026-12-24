@@ -65,6 +65,10 @@ Agent'ın neyi sormadan yapabileceğini sohbetin üstünden seçersin: *Her şey
 
 **Ana destekçi:** [Feodalix2](https://github.com/Feodalix2)
 
+## Thanks
+
+- [@Valoux-sec](https://github.com/Valoux-sec): accessible provider key field
+
 ## License
 
 MIT. Contributions are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
