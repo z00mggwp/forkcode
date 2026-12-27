@@ -5,6 +5,7 @@
 - `cd` in the terminal panel now stays: the next command runs in that folder.
 - A large file is handed to the agent in whole lines, with the line to continue from; before, text was cut in the middle.
 - With the terminal set to cmd, commands with quotes such as `git commit -m "fix"` now run as written.
+
 ## 1.1.1
 
 - The status bar says when a newer release is out. It asks GitHub at startup, sends nothing about you, and can be turned off under General.
