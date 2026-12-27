@@ -153,6 +153,15 @@ public class ToolTests
     }
 
     [Fact]
+    public async Task A_cmd_command_keeps_its_quotes()
+    {
+        using var t = new TempDir();
+        var output = await new ToolExecutor(t.Path).RunCommandAsync("echo \"two words\"", 30, _ => { }, CancellationToken.None, "cmd");
+        Assert.Contains("\"two words\"", output);
+        Assert.DoesNotContain("\\\"", output);
+    }
+
+    [Fact]
     public void Long_output_keeps_its_end()
     {
         var s = ToolExecutor.TruncateMiddle("START" + new string('x', 50_000) + "error at the end");

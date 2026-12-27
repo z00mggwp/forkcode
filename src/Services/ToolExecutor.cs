@@ -335,10 +335,8 @@ public sealed class ToolExecutor(string root)
         };
         if (shell == "cmd")
         {
-            psi.ArgumentList.Add("/d");
-            psi.ArgumentList.Add("/s");
-            psi.ArgumentList.Add("/c");
-            psi.ArgumentList.Add("chcp 65001>nul & " + command);
+            // cmd does not read the \" that ArgumentList writes for a quote; /s takes off only the outer pair.
+            psi.Arguments = "/d /s /c \"chcp 65001>nul & " + command + "\"";
         }
         else
         {
