@@ -55,6 +55,7 @@ public partial class MainWindow : Window, IAgentHost
     private FileNode? _rootNode;
     private AgentService? _agent;
     private ToolExecutor? _shell;
+    private string? _termDir; // where "cd" left the terminal panel
     private CancellationTokenSource? _cts;
     private CancellationTokenSource? _termCts;
     private CancellationTokenSource? _searchCts;
@@ -453,6 +454,7 @@ public partial class MainWindow : Window, IAgentHost
 
         _settings.LastFolder = path;
         _shell = new ToolExecutor(path);
+        _termDir = null;
         _quickFiles.Clear();
         SearchResults.ItemsSource = null;
         SearchSummary.Text = "";
@@ -1702,10 +1704,16 @@ public partial class MainWindow : Window, IAgentHost
         var shell = _shell ?? new ToolExecutor(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
         TerminalInput.Clear();
         AppendTerminal($"> {cmd}");
+        if (ToolExecutor.CdTarget(cmd, _termDir ?? shell.Root) is { } folder)
+        {
+            if (Directory.Exists(folder)) AppendTerminal(_termDir = folder);
+            else AppendTerminal(L.F("Klasör bulunamadı: {0}", folder));
+            return;
+        }
         _termCts = new CancellationTokenSource();
         try
         {
-            var result = await shell.RunCommandAsync(cmd, 600, AppendTerminal, _termCts.Token, _settings.Shell);
+            var result = await shell.RunCommandAsync(cmd, 600, AppendTerminal, _termCts.Token, _settings.Shell, _termDir);
             var exit = result.Split('\n').LastOrDefault(l => l.StartsWith("[exit code")) ?? "";
             if (exit.Length > 0 && !exit.Contains("[exit code 0]")) AppendTerminal(exit);
         }

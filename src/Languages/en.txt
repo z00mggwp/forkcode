@@ -2,6 +2,7 @@
 # To add a language, copy this file to e.g. de.txt and translate the right-hand side.
 Markdown olarak kopyala => Copy as Markdown
 Reddet => Deny
+Klasör bulunamadı: {0} => Folder not found: {0}
 Kabul et => Allow
 Onayını bekliyor => Waiting for your approval
 Bu düzenlemeyi geri al => Undo this edit

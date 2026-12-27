@@ -325,13 +325,29 @@ public sealed class ToolExecutor(string root)
         }
     }
 
+    /// <summary>
+    /// The folder a plain "cd somewhere" asks for, or null when the line is anything else. Each command runs in its own
+    /// shell, so the terminal panel has to remember the folder itself.
+    /// </summary>
+    public static string? CdTarget(string command, string current)
+    {
+        var m = Regex.Match(command.Trim(), @"^(?:cd|chdir|sl|set-location)(?:\s+(?:/d\s+)?|(?=\.\.|\\))(?<p>""[^""]+""|'[^']+'|[^;&|<>""'$%]+)$", RegexOptions.IgnoreCase);
+        if (!m.Success) return null;
+        var path = m.Groups["p"].Value.Trim().Trim('"', '\'');
+        if (path == "-" || path.StartsWith('/')) return null;
+        if (path == "~" || path.StartsWith("~\\") || path.StartsWith("~/"))
+            path = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) + path[1..];
+        if (path.Length == 2 && path[1] == ':') path += "\\";
+        return Path.GetFullPath(path, current);
+    }
+
     /// <param name="shell">powershell | pwsh | cmd. Agent her zaman powershell kullanır; terminal paneli ayardaki kabuğu.</param>
-    public async Task<string> RunCommandAsync(string command, int timeoutSec, Action<string> onOutput, CancellationToken ct, string shell = "powershell")
+    public async Task<string> RunCommandAsync(string command, int timeoutSec, Action<string> onOutput, CancellationToken ct, string shell = "powershell", string? directory = null)
     {
         timeoutSec = Math.Clamp(timeoutSec, 5, 600);
         var psi = new ProcessStartInfo(shell switch { "pwsh" => "pwsh.exe", "cmd" => "cmd.exe", _ => "powershell.exe" })
         {
-            WorkingDirectory = Root,
+            WorkingDirectory = directory ?? Root,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,

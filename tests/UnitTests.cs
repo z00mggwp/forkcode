@@ -173,6 +173,13 @@ public class ToolTests
         Assert.Contains($"line {next} ", new ToolExecutor(t.Path).ReadFile("a.txt", next, null));
     }
 
+    [Theory]
+    [InlineData("cd sub", "C:\\work\\sub")] [InlineData("cd..", "C:\\")] [InlineData("CD ..", "C:\\")]
+    [InlineData("cd \"two words\"", "C:\\work\\two words")] [InlineData("cd /d D:\\x", "D:\\x")] [InlineData("Set-Location .\\a", "C:\\work\\a")]
+    [InlineData("cd a; dir", null)] [InlineData("cd a && dir", null)] [InlineData("cd $env:TEMP", null)] [InlineData("cdk deploy", null)] [InlineData("cd", null)]
+    public void The_terminal_follows_a_plain_cd(string command, string? expected) =>
+        Assert.Equal(expected, ToolExecutor.CdTarget(command, "C:\\work"));
+
     [Fact]
     public void Long_output_keeps_its_end()
     {
