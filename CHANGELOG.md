@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.2
 
 - `cd` in the terminal panel now stays: the next command runs in that folder.
 - A large file is handed to the agent in whole lines, with the line to continue from; before, text was cut in the middle.
