@@ -162,6 +162,18 @@ public class ToolTests
     }
 
     [Fact]
+    public void A_long_file_is_cut_between_lines_and_says_where_to_go_on()
+    {
+        using var t = new TempDir();
+        File.WriteAllLines(t["a.txt"], Enumerable.Range(1, 1000).Select(i => $"line {i} " + new string('x', 100)));
+        var text = new ToolExecutor(t.Path).ReadFile("a.txt", null, null);
+        var next = int.Parse(Regex.Match(text, @"start_line=(\d+)").Groups[1].Value);
+        Assert.Contains($"line {next - 1} " + new string('x', 100), text);
+        Assert.DoesNotContain($"line {next} ", text);
+        Assert.Contains($"line {next} ", new ToolExecutor(t.Path).ReadFile("a.txt", next, null));
+    }
+
+    [Fact]
     public void Long_output_keeps_its_end()
     {
         var s = ToolExecutor.TruncateMiddle("START" + new string('x', 50_000) + "error at the end");

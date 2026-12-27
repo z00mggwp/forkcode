@@ -224,9 +224,15 @@ public sealed class ToolExecutor(string root)
         int e = Math.Min(lines.Length, end ?? Math.Min(lines.Length, s + 1999));
         if (lines.Length > 0 && s > lines.Length) return $"(file has only {lines.Length} lines)";
         var sb = new StringBuilder();
-        for (int i = s; i <= e; i++) sb.Append(i.ToString().PadLeft(5)).Append('\t').AppendLine(lines[i - 1]);
-        if (e < lines.Length) sb.AppendLine($"… (file has {lines.Length} lines; use start_line/end_line to read more)");
-        return lines.Length == 0 ? "(empty file)" : Truncate(sb.ToString());
+        for (int i = s; i <= e; i++)
+        {
+            // Stop at a whole line and say where to go on, so no line is lost without the model knowing.
+            if (i > s && sb.Length + lines[i - 1].Length > MaxOutput) { e = i - 1; break; }
+            sb.Append(i.ToString().PadLeft(5)).Append('\t').AppendLine(lines[i - 1]);
+        }
+        if (lines.Length == 0) return "(empty file)";
+        var text = Truncate(sb.ToString()); // one line alone can be too long
+        return e < lines.Length ? $"{text}\n… (file has {lines.Length} lines; continue with start_line={e + 1})" : text;
     }
 
     /// <summary>edit_file sonucunu diske yazmadan hesaplar (diff/onay için).</summary>
